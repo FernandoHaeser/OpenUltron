@@ -1,6 +1,7 @@
 {
   "code": "en",
   "name": "English",
+  "native_name": "English",
   "script": "",
   "tts_voice": "en-US-ChristopherNeural",
   "yes": "yes|yeah|yep|yup|ok(ay)?|sure|send( it| now)?|go ahead|confirm(ed)?|do it",
