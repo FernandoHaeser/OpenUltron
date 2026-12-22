@@ -11,8 +11,7 @@ PT_YES = (
     "sim|isso|claro|pode (mandar|enviar|ir)|manda( ver)?|beleza|ok|confirm(o|a)|"
     "com certeza|faz( isso)?|pode sim"
 )
-PT_YES_AND = "sim|claro|pode (?:mandar|enviar|ir)|beleza|ok"
-PT_NO = "n[aã]o|cancela(r)?|para|pare|espera|deixa (pra lá|quieto)"
+PT_NO = "n[aã]o|nem pensar|negativo|cancela(r)?|pare|para(?=[\\s.!,]*$)|espera|deixa (pra|para) l[aá]|deixa quieto"
 
 
 def test_english_loads_first_and_checked_packs_after_it():
@@ -36,7 +35,7 @@ def test_the_confirmation_pattern_is_exactly_what_it_was_before_the_packs():
     )
     assert (
         ultron_brain._YES_AND.pattern
-        == r"^\s*(yes|yeah|yep|ok(ay)?|sure|go ahead|haan?|" + PT_YES_AND + r")\b[\s,.!]*(.*)$"
+        == r"^\s*(yes|yeah|yep|ok(ay)?|sure|go ahead|haan?)\b[\s,.!]*(.*)$"
     )
 
 
@@ -82,13 +81,13 @@ def test_portuguese_yes_phrases_approve(said):
 
 
 @pytest.mark.parametrize(
-    "said", ["não pode", "pode", "vai", "claro que não", "isso não", "para mim"]
+    "said", ["não pode", "pode", "vai", "claro que não", "isso não", "para mim", "sim, não"]
 )
 def test_portuguese_phrases_that_are_not_a_yes(said):
     assert not ultron_brain._YES.match(said)
 
 
-@pytest.mark.parametrize("said", ["não", "Nao", "pare", "deixa pra lá", "não pode"])
+@pytest.mark.parametrize("said", ["não", "Nao", "pare", "para", "Para!", "deixa pra lá", "deixa para lá", "deixa pra la", "nem pensar", "negativo", "não pode"])
 def test_portuguese_no_phrases_refuse(said):
     assert ultron_brain._NO.match(said)
 
@@ -103,3 +102,81 @@ def test_portuguese_remember_forget_remind_words():
     ]:
         assert re.search(rf"\b({languages.phrases(kind)})\b", said, re.I), said
     assert not re.search(rf"\b({languages.phrases('remember')})\b", "me lembra de ligar")
+
+
+def _hits(kind, said):
+    return re.search(rf"\b({languages.phrases(kind)})\b", said, re.I) is not None
+
+
+def test_portuguese_no_does_not_swallow_a_yes_that_starts_with_para():
+    assert not ultron_brain._NO.match("para mim, pode enviar")
+
+
+@pytest.mark.parametrize(
+    "said",
+    ["não esquece que moro em Recife", "não esquece de pagar o boleto", "nao esqueça de tudo"],
+)
+def test_a_negated_esquecer_never_forgets(said):
+    from ultron.server import assistant_tools as at
+
+    assert not _hits("forget", said)
+    assert at.run("forget", {"fact": "Recife"}, said) == (
+        "Only forget things when the user asks."
+    )
+
+
+@pytest.mark.parametrize("said", ["esquece o meu endereço", "esqueça isso", "apaga isso"])
+def test_a_plain_forget_still_forgets(said):
+    assert _hits("forget", said)
+
+
+def test_nao_esquece_que_remembers_and_nao_esquece_de_reminds():
+    assert _hits("remember", "não esquece que moro em Recife")
+    assert not _hits("remember", "não esquece de pagar o boleto amanhã")
+    assert _hits("remind", "não esquece de pagar o boleto amanhã")
+    assert _hits("remind", "não me deixa esquecer da reunião")
+    assert not _hits("remind", "não esquece que moro em Recife")
+    assert not _hits("remember", "me lembra que amanhã tem médico")
+
+
+@pytest.mark.parametrize(
+    "said", ["não me lembra disso amanhã", "não me avisa", "apaga o lembrete de amanhã"]
+)
+def test_negated_or_cancelled_reminders_do_not_authorize_one(said):
+    from ultron.server import assistant_tools as at
+
+    assert not _hits("remind", said)
+    assert at.run("set_reminder", {"text": "x"}, said) == (
+        "Only set reminders the user asked for."
+    )
+
+
+@pytest.mark.parametrize("said", ["me lembra de ligar", "cria um lembrete", "me acorda às sete"])
+def test_asked_reminders_pass_the_authorization(said):
+    from ultron.server import assistant_tools as at
+
+    assert at.run("set_reminder", {"text": "x"}, said) != (
+        "Only set reminders the user asked for."
+    )
+
+
+def test_the_portuguese_yes_and_cannot_approve_a_negation():
+    question = "Vou clicar em Não salvar. Confirma?"
+    for said in ["sim, não", "claro que não", "sim, não salvar"]:
+        assert not ultron_brain._restates(said, question), said
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["Efetuar pagamento", "Autorizar pagamento", "Confirmar pagamento", "Pagar", "Pix"],
+)
+def test_portuguese_payment_buttons_need_a_yes(name):
+    assert languages.guard("send", "delete").search(name)
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["Código de verificação", "Codigo de seguranca", "codigo de verificacao", "Senha"],
+)
+def test_portuguese_security_code_fields_are_never_typed_into(name):
+    assert languages.guard("password").search(name)
