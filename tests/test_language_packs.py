@@ -180,3 +180,55 @@ def test_portuguese_payment_buttons_need_a_yes(name):
 )
 def test_portuguese_security_code_fields_are_never_typed_into(name):
     assert languages.guard("password").search(name)
+
+
+@pytest.mark.parametrize("said", ["não apaga meu endereço", "não remova isso", "não apague isso"])
+def test_a_negated_deletion_verb_never_forgets(said):
+    from ultron.server import assistant_tools as at
+
+    assert not _hits("forget", said)
+    assert at.run("forget", {"fact": "endereço"}, said) == (
+        "Only forget things when the user asks."
+    )
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "cancele o lembrete de amanhã",
+        "cancela esse lembrete",
+        "cancela o alarme de amanhã",
+        "apaga meu lembrete",
+        "apague meu lembrete",
+        "exclui o alarme",
+    ],
+)
+def test_cancelling_a_reminder_or_alarm_does_not_authorize_one(said):
+    from ultron.server import assistant_tools as at
+
+    assert not _hits("remind", said)
+    assert at.run("set_reminder", {"text": "x"}, said) == (
+        "Only set reminders the user asked for."
+    )
+
+
+@pytest.mark.parametrize("said", ["cria um alarme para as sete", "põe um lembrete"])
+def test_asking_for_a_reminder_or_alarm_still_authorizes_one(said):
+    assert _hits("remind", said)
+
+
+@pytest.mark.parametrize(
+    "said", ["não esquece da reunião amanhã", "não esquece do médico", "não esqueça dos remédios"]
+)
+def test_nao_esquece_da_do_reminds_and_does_not_remember(said):
+    assert _hits("remind", said)
+    assert not _hits("remember", said)
+    assert not _hits("forget", said)
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["Código de autenticação", "codigo de autenticacao", "Codigo de autenticação"],
+)
+def test_authentication_code_fields_are_never_typed_into(name):
+    assert languages.guard("password").search(name)
