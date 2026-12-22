@@ -4,9 +4,23 @@
   "native_name": "Português (Brasil)",
   "script": "",
   "tts_voice": "pt-BR-AntonioNeural",
-  "send": "enviar|publicar|postar|responder|comprar|pagar|pedido|transferir|compartilhar|comentar",
-  "delete": "excluir|apagar|deletar|remover|instalar|desinstalar|formatar|sair|reiniciar|desligar|permitir|aceitar|lixeira",
-  "search": "pesquisar|buscar",
-  "password": "senha",
-  "checked_by": ""
+  "yes": "sim|isso|claro|pode (mandar|enviar|ir)|manda( ver)?|beleza|ok|confirm(o|a)|com certeza|faz( isso)?|pode sim",
+  "yes_and": "sim|claro|pode (?:mandar|enviar|ir)|beleza|ok",
+  "no": "n[aã]o|cancela(r)?|para|pare|espera|deixa (pra lá|quieto)",
+  "remember": "lembra que|anota|guarda (isso|que)|n[aã]o esquece|n[aã]o esqueça",
+  "forget": "esquece|esqueça|apaga|remove",
+  "remind": "me lembr[ae]|lembrete|alarme|me avisa|me acorda",
+  "latin_words": [
+    "você", "voce", "não", "nao", "é", "está", "esta", "obrigado", "obrigada", "então",
+    "entao", "também", "tambem", "por favor", "olá", "ola", "tudo", "bem", "sim", "claro",
+    "beleza", "pra", "para", "com", "uma", "um", "isso", "esse", "essa", "meu", "minha",
+    "seu", "sua", "aqui", "agora", "hoje", "amanhã", "amanha", "ontem", "muito", "mais",
+    "mas", "porque", "como", "quando", "onde", "quem", "quero", "preciso", "pode", "posso",
+    "vou", "vamos", "fazer", "falar", "abrir", "mandar", "enviar"
+  ],
+  "send": "enviar|publicar|postar|responder|comprar|pagar|pedido|transferir|compartilhar|comentar|confirmar|finalizar|concluir|assinar|doar|contratar|pix|transferência|comprar agora|fechar pedido|finalizar compra",
+  "delete": "excluir|apagar|deletar|remover|instalar|desinstalar|formatar|sair|reiniciar|desligar|permitir|aceitar|lixeira|descartar|limpar|esvaziar|desativar|encerrar|redefinir|cancelar assinatura",
+  "search": "pesquisar|buscar|pesquisa|busca|procurar",
+  "password": "senha|pin|cvv|cvc|código de segurança|token",
+  "checked_by": "FernandoHaeser"
 }
