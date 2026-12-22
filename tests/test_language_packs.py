@@ -8,7 +8,7 @@ from ultron import languages, ultron_voice
 from ultron.server import assistant_tools, ultron_brain
 
 PT_YES = (
-    "sim|isso|claro|pode (mandar|enviar|ir)|manda( ver)?|beleza|ok|confirm(o|a)|"
+    "sim|isso|claro|pode|pode (mandar|enviar|ir)|manda( ver)?|beleza|ok|confirm(o|a)|"
     "com certeza|faz( isso)?|pode sim"
 )
 PT_NO = "n[aã]o|nem pensar|negativo|cancela(r)?|pare|para(?=[\\s.!,]*$)|espera|deixa (pra|para) l[aá]|deixa quieto"
@@ -74,14 +74,15 @@ def test_the_hindi_voice_and_detection_come_from_the_pack():
 
 @pytest.mark.parametrize(
     "said",
-    ["sim", "Pode mandar", "pode sim, Ultron", "manda ver", "Claro!", "com certeza"],
+    ["sim", "pode", "pode, ultron", "Pode mandar", "pode sim, Ultron", "manda ver", "Claro!", "com certeza"],
 )
 def test_portuguese_yes_phrases_approve(said):
     assert ultron_brain._YES.match(said)
 
 
 @pytest.mark.parametrize(
-    "said", ["não pode", "pode", "vai", "claro que não", "isso não", "para mim", "sim, não"]
+    "said",
+    ["não pode", "pode não", "pode apagar tudo", "vai", "claro que não", "isso não", "para mim", "sim, não"],
 )
 def test_portuguese_phrases_that_are_not_a_yes(said):
     assert not ultron_brain._YES.match(said)

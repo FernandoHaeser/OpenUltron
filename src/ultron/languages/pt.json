@@ -4,7 +4,7 @@
   "native_name": "Português (Brasil)",
   "script": "",
   "tts_voice": "pt-BR-AntonioNeural",
-  "yes": "sim|isso|claro|pode (mandar|enviar|ir)|manda( ver)?|beleza|ok|confirm(o|a)|com certeza|faz( isso)?|pode sim",
+  "yes": "sim|isso|claro|pode|pode (mandar|enviar|ir)|manda( ver)?|beleza|ok|confirm(o|a)|com certeza|faz( isso)?|pode sim",
   "yes_and": "",
   "no": "n[aã]o|nem pensar|negativo|cancela(r)?|pare|para(?=[\\s.!,]*$)|espera|deixa (pra|para) l[aá]|deixa quieto",
   "remember": "(?<!me )lembra que|anota|guarda (isso|que)|n[aã]o esquece que|n[aã]o esqueça que",
