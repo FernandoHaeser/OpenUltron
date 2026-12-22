@@ -114,3 +114,57 @@ def test_sentences_end_in_every_script(text, first):
     desktop = pytest.importorskip("ultron.ultron_desktop")
     m = re.match(desktop._SENTENCE, text)
     assert (m and m.group(1)) == first
+
+
+def test_forgetting_and_reminders_need_the_users_own_words():
+    from ultron.server import assistant_tools as at
+
+    assert at.run("forget", {"fact": "my car"}, "what's the time") == (
+        "Only forget things when the user asks."
+    )
+    assert at.run("set_reminder", {"text": "call mum"}, "nice weather") == (
+        "Only set reminders the user asked for."
+    )
+
+
+def test_the_hud_voice_speaks_the_chosen_language(monkeypatch):
+    asked = []
+
+    def synth(text, lang=""):
+        asked.append((text, lang))
+        return [0.0] * 16, 16000
+
+    monkeypatch.setattr(ultron_brain, "_check", lambda *_a, **_k: None)
+    monkeypatch.setattr(ultron_voice, "synth", synth)
+    req = ultron_brain._SpeakRequest(text="Hallo", lang="de")
+    ultron_brain.ultron_speak(req, None)
+    assert asked == [("Hallo", "de")]
+
+
+def test_the_orb_speaks_replies_in_any_script(monkeypatch):
+    pytest.importorskip("tkinter")
+    d = pytest.importorskip("ultron.ultron_desktop")
+
+    class Reply:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_a):
+            return False
+
+        def raise_for_status(self):
+            pass
+
+        def iter_text(self):
+            yield from ("你好。", "世界！", "Hi")
+
+    spoken = []
+    monkeypatch.setattr(d.httpx, "stream", lambda *_a, **_k: Reply())
+    monkeypatch.setattr(d, "_persona", lambda t: t)
+    mouth = d.Mouth.__new__(d.Mouth)
+    mouth.gen, mouth.q = 0, type("Q", (), {"put": lambda _s, x: spoken.append(x)})()
+    brain = d.Brain.__new__(d.Brain)
+    brain.mouth, brain.history = mouth, []
+    monkeypatch.setattr(d.Brain, "system_prompt", classmethod(lambda _c: ""))
+    brain.ask("hello")
+    assert [t for _g, t in spoken] == ["你好。", "世界！", "Hi"]
